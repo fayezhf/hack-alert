@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحذير أمني خطير</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ff003c;
+            font-family: 'Cairo', 'Share Tech Mono', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        /* خلفية الماتريكس */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.35;
+        }
+
+        /* الحاوية الرئيسية */
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 500px;
+            background: rgba(10, 0, 0, 0.85);
+            border: 2px solid #ff003c;
+            border-radius: 10px;
+            padding: 30px 20px;
+            box-shadow: 0 0 25px rgba(255, 0, 60, 0.6), inset 0 0 15px rgba(255, 0, 60, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px rgba(255, 0, 60, 0.5); }
+            50% { box-shadow: 0 0 35px rgba(255, 0, 60, 0.9); }
+            100% { box-shadow: 0 0 20px rgba(255, 0, 60, 0.5); }
+        }
+
+        /* أيقونة التحذير */
+        .skull {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: glitch 1s infinite;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px #00ff41, -2px -2px 0px #ff003c;
+            animation: glitch-text 2.5s infinite;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        /* شاشة الطرفية الوهمية */
+        .terminal {
+            background: #000;
+            border: 1px solid #ff003c;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: right;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: #00ff41;
+            height: 150px;
+            overflow-y: hidden;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 255, 65, 0.2);
+        }
+
+        .terminal p {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .terminal .error {
+            color: #ff003c;
+        }
+
+        /* شريط التقدم */
+        .progress-container {
+            width: 100%;
+            background-color: #222;
+            border: 1px solid #ff003c;
+            border-radius: 5px;
+            height: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff003c, #ff6b6b);
+            transition: width 0.3s ease;
+        }
+
+        /* زر كشف الحقيقة */
+        .btn-reveal {
+            display: none;
+            width: 100%;
+            padding: 12px;
+            background-color: #00ff41;
+            color: #000;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+
+        .btn-reveal:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.8);
+        }
+
+        /* رسالة التوعية */
+        .awareness-box {
+            display: none;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            color: #e0ffe0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: right;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .awareness-box h2 {
+            color: #00ff41;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .awareness-box ul {
+            padding-right: 20px;
+            margin-top: 10px;
+        }
+
+        .awareness-box li {
+            margin-bottom: 5px;
+        }
+
+        /* تأثيرات الاهتزاز */
+        @keyframes glitch-text {
+            0% { transform: translate(0); }
+            2% { transform: translate(-2px, 2px); }
+            4% { transform: translate(-2px, -2px); }
+            6% { transform: translate(2px, 2px); }
+            8% { transform: translate(2px, -2px); }
+            10% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="container" id="main-box">
+        <div class="skull">⚠️</div>
+        <h1>تم اختراق جهازك!</h1>
+        <p class="subtitle">تم اكتشاف اتصال NFC غير مصرح به. جاري سحب البيانات...</p>
+
+        <div class="terminal" id="terminal">
+            <p>> بدء الاتصال عبر بروتوكول NFC...</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <button class="btn-reveal" id="btn-reveal" onclick="showAwareness()">إيقاف العملية / اقرأ هنا!</button>
+
+        <div class="awareness-box" id="awareness-box">
+            <h2>اطمئن! جهازك بخير تماماً</h2>
+            <p>ما حدث للتو هو <strong>محاكاة توعوية</strong> فقط ضمن حملة للتوعية بالأمن السيبراني. لم يتم سحب أي بيانات من جهازك.</p>
+            <ul>
+                <li><strong>لا تقم بتقريب هاتفك</strong> من أي بطاقات أو ملصقات NFC مجهولة المصدر.</li>
+                <li>يمكن للمهاجمين استغلال هذه التقنية لتوجيهك إلى <strong>روابط تصيد احتيالي</strong> أو تحميل برمجيات خبيثة.</li>
+                <li>قم بإيقاف تشغيل ميزة NFC عندما لا تكون بحاجة إليها.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- إعداد خلفية الماتريكس ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01010101ABCDEF@#$%&*';
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ff003c';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // --- محاكاة الطرفية وشريط التحميل ---
+        const terminal = document.getElementById('terminal');
+        const progressBar = document.getElementById('progress-bar');
+        const btnReveal = document.getElementById('btn-reveal');
+
+        const logs = [
+            { text: "> تم تجاوز جدار الحماية بنجاح.", type: "normal" },
+            { text: "> جاري فحص ذاكرة التخزين...", type: "normal" },
+            { text: "> تحذير: تم الوصول إلى جهات الاتصال (Contacts).", type: "error" },
+            { text: "> جاري ضغط الصور والملفات...", type: "normal" },
+            { text: "> تم العثور على كلمات مرور محفوظة!", type: "error" },
+            { text: "> جاري الرفع إلى الخادم الخارجي...", type: "normal" },
+            { text: "> اكتملت العملية بنسبة 100%.", type: "error" }
+        ];
+
+        let step = 0;
+        const interval = setInterval(() => {
+            if (step < logs.length) {
+                const p = document.createElement('p');
+                p.textContent = logs[step].text;
+                if (logs[step].type === 'error') {
+                    p.classList.add('error');
+                }
+                terminal.appendChild(p);
+                terminal.scrollTop = terminal.scrollHeight;
+
+                const progress = ((step + 1) / logs.length) * 100;
+                progressBar.style.width = progress + '%';
+                step++;
+            } else {
+                clearInterval(interval);
+                setTimeout(() => {
+                    btnReveal.style.display = 'block';
+                }, 500);
+            }
+        }, 700);
+
+        // --- إظهار رسالة التوعية ---
+        function showAwareness() {
+            document.querySelector('h1').style.display = 'none';
+            document.querySelector('.subtitle').style.display = 'none';
+            document.querySelector('.skull').textContent = '🛡️';
+            terminal.style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            btnReveal.style.display = 'none';
+            document.getElementById('main-box').style.borderColor = '#00ff41';
+            document.getElementById('main-box').style.animation = 'none';
+            document.getElementById('main-box').style.boxShadow = '0 0 25px rgba(0, 255, 65, 0.5)';
+            document.getElementById('awareness-box').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
